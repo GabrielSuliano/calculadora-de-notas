@@ -1,96 +1,25 @@
-# Calculadora de Notas
+# Calculadora de notas
 
-Sistema web em PHP e MySQL para cadastro de usuarios, login e gerenciamento de alunos/notas. O projeto foi pensado para rodar em XAMPP e demonstrar autenticacao com sessoes, perfis de usuario e API simples em PHP.
+Projeto acadêmico para cadastrar alunos e calcular a média de três notas. Cada usuário consulta seus próprios alunos; o perfil administrativo consegue consultar todos.
 
-O codigo principal esta em:
+Foi desenvolvido em PHP e MySQL, com sessão de login e uma API para cadastro e consulta de alunos. Média a partir de 7 indica aprovação; de 5 a menos de 7, recuperação; abaixo de 5, reprovação.
 
-```text
-calculadora de notas/
-```
-
-## Recursos
-
-- Cadastro de usuarios.
-- Login com sessao PHP.
-- Perfis `admin` e `comum`.
-- Cadastro e consulta de alunos.
-- Usuario comum visualiza apenas seus proprios alunos.
-- Usuario admin visualiza todos os alunos.
-- API em PHP para login, cadastro, sessao, logout e alunos.
-- Script SQL para criar o banco.
-
-## Stack
-
-- PHP 8+
-- MySQL
-- HTML5
-- CSS3
-- JavaScript
-- XAMPP
-
-## Estrutura
-
-```text
-calculadora de notas/
-├── login.php
-├── cadastro.php
-├── indexnotas.php
-├── admin.php
-└── backend/
-    ├── api/
-    ├── config.php
-    └── database.sql
-```
-
-## Como rodar no XAMPP
+## Executar no XAMPP
 
 1. Copie a pasta `calculadora de notas` para `C:\xampp\htdocs\calculadora-notas`.
-2. Inicie Apache e MySQL no XAMPP.
-3. Abra `http://localhost/phpmyadmin`.
-4. Importe `backend/database.sql`.
-5. Acesse:
+2. Inicie Apache e MySQL.
+3. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS` no ambiente do PHP, usando [.env.example](.env.example) como referência. O banco padrão é `calculadora_notas`.
+4. Importe `calculadora de notas/backend/database.sql` em uma instância local.
+5. Abra `http://localhost/calculadora-notas/login.php`.
 
-```text
-http://localhost/calculadora-notas/login.php
-```
+As variáveis são lidas com `getenv`; o projeto não carrega `.env` automaticamente. Requer PHP 8 ou superior, PDO MySQL e mbstring.
 
-## Endpoints
+## Código
 
-```text
-POST /backend/api/cadastro.php
-POST /backend/api/login.php
-POST /backend/api/logout.php
-GET  /backend/api/sessao.php
-GET  /backend/api/alunos.php
-POST /backend/api/alunos.php
-```
+A interface fica em `calculadora de notas/` e os endpoints em `backend/api/`, dentro dessa pasta. O cadastro de aluno recebe `nome`, `nota1`, `nota2` e `nota3`.
 
-## Seguranca aplicada
+[Lista de endpoints](<calculadora de notas/README.md>).
 
-- Senhas com `password_hash`.
-- Queries com prepared statements.
-- Sessao com cookie `HttpOnly` e `SameSite=Strict`.
-- Regeneracao de ID de sessao no login.
-- Validacao de entrada no servidor.
+## Cadastro de administradores
 
-## Status
-
-Implementação acadêmica, com foco em backend PHP, banco de dados e controle de acesso simples.
-
-## Modelo de dados, fluxo e limites
-
-A interface chama `backend/api/`; os endpoints usam funções comuns de sessão/JSON e PDO. `usuarios` tem relação 1:N com `alunos` via `usuario_id`, com exclusão em cascata. A média aritmética de três notas é arredondada a duas casas: média ≥7 aprova, ≥5 fica em recuperação, abaixo de 5 reprova.
-
-O cadastro aceita `cargo=admin` ou `comum` sem exigir administrador existente. É uma demonstração acadêmica que precisa restringir a criação de administradores antes de exposição pública. Não há proteção CSRF ou limite de tentativas de login implementados nesses endpoints.
-
-### Configuração reproduzível
-
-Requer PHP 8+, PDO MySQL, mbstring e MySQL/MariaDB. O [exemplo de variáveis](.env.example) é referência: o PHP lê o ambiente com `getenv` e **não carrega `.env` automaticamente**. Configure as cinco variáveis no processo/servidor PHP antes de iniciá-lo, usando o banco local `calculadora_notas`. No XAMPP, confira como o Apache recebe essas variáveis.
-
-O SQL em `calculadora de notas/backend/database.sql` cria banco/tabelas. Importe manualmente apenas em instância local destinada ao projeto. Não há executor de migrations ou Composer versionado. Nenhuma importação foi executada nesta revisão.
-
-Exemplo de leitura após login local: `GET /calculadora-notas/backend/api/alunos.php`, com cookie de sessão. O POST recebe `nome`, `nota1`, `nota2`, `nota3`. Não há endpoints de edição/exclusão de alunos nesse arquivo.
-
-### Testes e evolução
-
-Não há suíte automatizada ou CI versionados. A auditoria inspecionou código, sem login ou escrita em banco. Prioridades: testar isolamento entre perfis, notas limítrofes e restringir atribuição de administrador. Não há licença versionada.
+O cadastro atual permite escolher o perfil de administrador. Essa regra precisa ser restringida antes de disponibilizar a aplicação a outras pessoas. Os endpoints também precisam de proteção CSRF e limite de tentativas de login.
